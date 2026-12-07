@@ -1485,10 +1485,20 @@ async def health_check(request):
 async def mini_app(request):
     return web.FileResponse(Path(__file__).parent / "webapp" / "index.html")
 
+
 async def mini_asset(request):
-    name=request.match_info["name"]
-    if name not in {"app.css","app.js"}: raise web.HTTPNotFound()
-    return web.FileResponse(Path(__file__).parent / "webapp" / name)
+    name = request.match_info["name"]
+
+    if name not in {"css", "js"}:
+        raise web.HTTPNotFound()
+
+    file_path = Path(__file__).parent / "webapp" / f"app.{name}"
+
+    if not file_path.is_file():
+        raise web.HTTPNotFound()
+
+    return web.FileResponse(file_path)
+
 
 async def start_web_server(bot):
     app = web.Application()
